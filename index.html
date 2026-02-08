@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Message for You</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #fff5f5;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        .cursive {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Heart Animation Background */
+        .heart-bg {
+            position: absolute;
+            color: rgba(255, 182, 193, 0.4);
+            animation: float 10s infinite linear;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Envelope Styles */
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .envelope-wrapper:hover {
+            transform: scale(1.02);
+        }
+
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: #f06292;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .envelope::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            z-index: 2;
+            border-top: 100px solid transparent;
+            border-left: 150px solid #f48fb1;
+            border-right: 150px solid #f48fb1;
+            border-bottom: 100px solid #f48fb1;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .flap {
+            position: absolute;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #ec407a;
+            transform-origin: top;
+            transition: transform 0.6s ease;
+            z-index: 4;
+        }
+
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .letter {
+            position: absolute;
+            bottom: 0;
+            left: 10px;
+            width: 280px;
+            height: 180px;
+            background: white;
+            padding: 20px;
+            transition: transform 0.6s ease;
+            z-index: 2;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .envelope.open .letter {
+            transform: translateY(-130px);
+            height: auto;
+            min-height: 240px;
+            z-index: 3;
+        }
+
+        /* Heart Stamp */
+        .heart-stamp {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            transition: opacity 0.3s;
+        }
+
+        .envelope.open .heart-stamp {
+            opacity: 0;
+        }
+
+        /* Success State */
+        .success-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 100;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #ff4081;
+            animation: fall 3s infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        .wrong-answer {
+            color: #e91e63;
+            font-weight: bold;
+            height: 24px;
+            margin-bottom: 8px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .show-wrong {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div id="heartContainer"></div>
+
+    <!-- Initial Landing -->
+    <div id="mainStage" class="flex flex-col items-center">
+        <h1 class="cursive text-4xl md:text-5xl text-pink-600 mb-12 text-center px-4">For my lovely wife...</h1>
+        
+        <div class="envelope-wrapper" onclick="openLetter()">
+            <div id="envelope" class="envelope">
+                <div class="flap"></div>
+                
+                <div id="heartStamp" class="heart-stamp">
+                    <svg width="50" height="50" viewBox="0 0 24 24" fill="#d81b60">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+
+                <div class="letter rounded-lg">
+                    <div id="wrongMessage" class="wrong-answer text-sm">Wrong answer, try again! 😉</div>
+                    <p class="cursive text-2xl text-pink-700 mb-4">Will you be my Valentine?</p>
+                    
+                    <div class="flex gap-4 mt-2">
+                        <button onclick="handleYes(event)" class="bg-pink-500 hover:bg-pink-600 text-white px-6 py-2 rounded-full font-semibold transition-all shadow-md active:scale-95">
+                            YES!
+                        </button>
+                        <button id="noBtn" onclick="handleNo(event)" class="border-2 border-pink-300 text-pink-500 px-6 py-2 rounded-full font-semibold transition-all hover:bg-pink-50 shadow-sm">
+                            No
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p id="instruction" class="mt-8 text-pink-400 font-medium animate-pulse">Tap the envelope to open</p>
+    </div>
+
+    <!-- Success Screen -->
+    <div id="successOverlay" class="success-overlay">
+        <div class="text-center p-8">
+            <svg class="mx-auto mb-6 w-24 h-24 text-pink-500 animate-bounce" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+            <h2 class="cursive text-5xl text-pink-600 mb-4">I Love You!</h2>
+            <p class="text-gray-600 text-xl">Can't wait to spend it with you ❤️</p>
+        </div>
+    </div>
+
+    <script>
+        // Create floating background hearts
+        function createBackgroundHearts() {
+            const container = document.getElementById('heartContainer');
+            const heartCount = 15;
+            
+            for (let i = 0; i < heartCount; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'heart-bg';
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                heart.style.animationDelay = (Math.random() * 10) + 's';
+                heart.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                container.appendChild(heart);
+            }
+        }
+
+        function openLetter() {
+            const envelope = document.getElementById('envelope');
+            const instruction = document.getElementById('instruction');
+            
+            if (!envelope.classList.contains('open')) {
+                envelope.classList.add('open');
+                instruction.style.opacity = '0';
+            }
+        }
+
+        function handleNo(event) {
+            event.stopPropagation(); // Don't close envelope
+            const wrongMsg = document.getElementById('wrongMessage');
+            const noBtn = document.getElementById('noBtn');
+            
+            // Show the "Wrong Answer" message
+            wrongMsg.classList.add('show-wrong');
+            
+            // Visual feedback that the button is "broken"
+            noBtn.style.transform = `translate(${Math.random() * 40 - 20}px, ${Math.random() * 40 - 20}px)`;
+            
+            // Hide message after a few seconds
+            setTimeout(() => {
+                wrongMsg.classList.remove('show-wrong');
+            }, 3000);
+        }
+
+        function handleYes(event) {
+            event.stopPropagation();
+            const overlay = document.getElementById('successOverlay');
+            overlay.style.display = 'flex';
+            
+            // Add extra confetti
+            for (let i = 0; i < 50; i++) {
+                createConfetti();
+            }
+        }
+
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.backgroundColor = ['#ff4081', '#f48fb1', '#f06292', '#ec407a'][Math.floor(Math.random() * 4)];
+            confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            confetti.style.opacity = Math.random();
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => confetti.remove(), 4000);
+        }
+
+        window.onload = createBackgroundHearts;
+    </script>
+</body>
+</html>
